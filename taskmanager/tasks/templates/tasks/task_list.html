@@ -1,0 +1,48 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Мои задачи</h1>
+    {% if user.is_authenticated %}
+        <a href="{% url 'task_create' %}" class="btn btn-primary">Создать задачу</a>
+    {% endif %}
+</div>
+
+{% if tasks %}
+    <div class="row">
+        {% for task in tasks %}
+            <div class="col-md-6 mb-3">
+                <div class="card priority-{{ task.priority }} {% if task.completed %}completed{% endif %}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ task.title }}</h5>
+                        <p class="card-text">{{ task.description|linebreaksbr }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                Приоритет: {{ task.get_priority_display }}<br>
+                                {% if task.due_date %}
+                                    Срок: {{ task.due_date|date:"d.m.Y H:i" }}
+                                {% endif %}
+                            </small>
+                            <div>
+                                <a href="{% url 'task_toggle_complete' task.pk %}" class="btn btn-sm {% if task.completed %}btn-warning{% else %}btn-success{% endif %}">
+                                    {% if task.completed %}Вернуть{% else %}Выполнить{% endif %}
+                                </a>
+                                <a href="{% url 'task_edit' task.pk %}" class="btn btn-sm btn-primary">Редактировать</a>
+                                <a href="{% url 'task_delete' task.pk %}" class="btn btn-sm btn-danger">Удалить</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        {% if user.is_authenticated %}
+            У вас пока нет задач. <a href="{% url 'task_create' %}">Создайте первую задачу!</a>
+        {% else %}
+            Пожалуйста, <a href="{% url 'login' %}">войдите</a> или <a href="{% url 'register' %}">зарегистрируйтесь</a> для работы с задачами.
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
